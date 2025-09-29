@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dish — MyRestaurant</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<nav class="bg-white shadow-md px-6 py-4 flex justify-between items-center">
+  <a href="index.html" class="text-2xl font-bold text-gray-800">MyRestaurant</a>
+  <div id="navLinks" class="space-x-4"></div>
+</nav>
+
+<main class="container mx-auto mt-10">
+  <div id="dishContainer" class="bg-white p-6 rounded-lg shadow-md"></div>
+
+  <div id="reviewsContainer" class="mt-8 bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-bold mb-4">Reviews</h2>
+    <div id="reviewsList" class="space-y-4"></div>
+
+    <div id="reviewForm" class="mt-6 hidden">
+      <label class="block mb-2">Your Rating (1-5)</label>
+      <input type="number" id="ratingInput" min="1" max="5" class="border px-3 py-2 mb-2 w-20">
+      <label class="block mb-2">Your Review</label>
+      <textarea id="reviewText" class="border px-3 py-2 w-full mb-2"></textarea>
+      <button id="submitReviewBtn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">Submit Review</button>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="script.js"></script>
+<script type="module">
+import { setupNavbar } from './auth.js';
+setupNavbar('navLinks');
+</script>
+</body>
+</html>

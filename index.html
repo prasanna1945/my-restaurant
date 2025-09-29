@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyRestaurant</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<nav class="bg-white shadow-md px-6 py-4 flex justify-between items-center">
+  <a href="index.html" class="text-2xl font-bold text-gray-800">MyRestaurant</a>
+  <div id="navLinks" class="space-x-4"></div>
+</nav>
+
+<main class="container mx-auto mt-10">
+  <input id="searchInput" type="text" placeholder="Search dishes..." class="w-full px-4 py-2 border rounded-lg mb-4">
+  <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+</main>
+
+<script type="module" src="script.js"></script>
+<script type="module">
+import { setupNavbar } from './auth.js';
+setupNavbar('navLinks');
+</script>
+</body>
+</html>

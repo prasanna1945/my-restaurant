@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Update Menu</title>
+</head>
+<body>
+<h1>Updating Menu… Check console for progress</h1>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+import { getFirestore, collection, getDocs, updateDoc, doc } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+// --- Replace with your Firebase config ---
+const firebaseConfig = {
+    apiKey: "AIzaSyAfu0wkV1lpWH2STV2QHdOdX_qH_f-igIA",
+    authDomain: "my-restaurant-85b82.firebaseapp.com",
+    projectId: "my-restaurant-85b82",
+    storageBucket: "my-restaurant-85b82.firebasestorage.app",
+    messagingSenderId: "384403974555",
+    appId: "1:384403974555:web:13f0859f50c14fad90d93e",
+    measurementId: "G-GP8QMMPCH3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function updateMenu() {
+  const snapshot = await getDocs(collection(db, 'menu'));
+  
+  for (const d of snapshot.docs) {
+    const data = d.data();
+    const docRef = doc(db, 'menu', d.id);
+    
+    // Assign random price if missing
+    if(!data.price){
+      const randomPrice = Math.floor(Math.random() * 400) + 100;
+      await updateDoc(docRef, { price: randomPrice });
+      console.log(`Added price ₹${randomPrice} for ${data.title}`);
+    }
+    
+    // Copy summary to description if missing
+    if(!data.description && data.summary){
+      await updateDoc(docRef, { description: data.summary });
+      console.log(`Copied summary → description for ${data.title}`);
+    }
+  }
+  
+  alert('Menu update completed!');
+}
+
+updateMenu();
+</script>
+</body>
+</html>
