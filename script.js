@@ -116,72 +116,98 @@ async function loadDishDetails() {
         });
     });
 }
-
 // ----- CART -----
 function loadCart(){
-    const cartList=document.getElementById('cartList');
+    const cartList = document.getElementById('cartList');
     if(!cartList) return;
-    onAuthStateChanged(auth,user=>{
-        if(!user){ alert('Login first'); window.location.href='login.html'; return; }
-        let cart=JSON.parse(localStorage.getItem('cart_'+user.uid)) || [];
-        cartList.innerHTML='';
-        if(cart.length===0){ cartList.innerHTML='<p>No items in cart</p>'; return; }
 
-        cart.forEach(async id=>{
+    onAuthStateChanged(auth, user => {
+        if(!user){ alert('Login first'); window.location.href='login.html'; return; }
+
+        let cart = JSON.parse(localStorage.getItem('cart_' + user.uid)) || [];
+        cartList.innerHTML = '';
+
+        if(cart.length === 0){ 
+            cartList.innerHTML = '<p>No items in cart</p>'; 
+            return; 
+        }
+
+        cart.forEach(async id => {
             const dishDoc = await getDoc(doc(db,'menu',id));
             if(dishDoc.exists()){
                 const dish = dishDoc.data();
                 const div = document.createElement('div');
-                div.className='border-b pb-2';
-                div.innerHTML=`${dish.title} - ₹${dish.price || 'N/A'}`;
+                div.className = 'border-b pb-2 flex items-center gap-4';
+                div.innerHTML = `
+                    <img src="${dish.image}" class="w-20 h-20 object-cover rounded">
+                    <div>
+                        <p class="font-bold">${dish.title}</p>
+                        <p>₹${dish.price || 'N/A'}</p>
+                    </div>
+                `;
                 cartList.appendChild(div);
             }
         });
 
-        document.getElementById('checkoutBtn')?.addEventListener('click', async ()=>{
-            if(cart.length===0){ alert('Cart empty'); return; }
-            await addDoc(collection(db,'orders'),{userId:user.uid,items:cart,status:'Pending',timestamp:Date.now()});
-            localStorage.setItem('cart_'+user.uid,JSON.stringify([]));
-            alert('Order placed!'); window.location.href='orders.html';
+        document.getElementById('checkoutBtn')?.addEventListener('click', async () => {
+            if(cart.length === 0){ alert('Cart empty'); return; }
+            await addDoc(collection(db,'orders'), {userId:user.uid, items:cart, status:'Pending', timestamp:Date.now()});
+            localStorage.setItem('cart_'+user.uid, JSON.stringify([]));
+            alert('Order placed!');
+            window.location.href='orders.html';
         });
     });
 }
 
 // ----- ORDERS -----
 function loadOrders(){
-    const ordersList=document.getElementById('ordersList');
+    const ordersList = document.getElementById('ordersList');
     if(!ordersList) return;
-    onAuthStateChanged(auth,async user=>{
+
+    onAuthStateChanged(auth, async user => {
         if(!user){ alert('Login first'); window.location.href='login.html'; return; }
 
         const userDoc = await getDoc(doc(db,'users',user.uid));
         const role = userDoc.exists() ? userDoc.data().role : 'customer';
 
-        const ordersSnap=await getDocs(query(collection(db,'orders'), role==='admin' ? {} : where('userId','==',user.uid)));
-        ordersList.innerHTML='';
+        const ordersSnap = await getDocs(query(
+            collection(db,'orders'), 
+            role==='admin' ? undefined : where('userId','==',user.uid)
+        ));
+        ordersList.innerHTML = '';
 
         for(const docSnap of ordersSnap.docs){
-            const data=docSnap.data();
-            let itemDetails=[];
+            const data = docSnap.data();
+            const itemDetails = [];
 
             for(const dishId of data.items){
                 const dishDoc = await getDoc(doc(db,'menu',dishId));
                 if(dishDoc.exists()){
                     const dish = dishDoc.data();
-                    itemDetails.push(`${dish.title} (₹${dish.price||'N/A'})`);
+                    itemDetails.push(`
+                        <div class="flex items-center gap-4 mb-2">
+                            <img src="${dish.image}" class="w-16 h-16 object-cover rounded">
+                            <div>
+                                <p>${dish.title}</p>
+                                <p>₹${dish.price || 'N/A'}</p>
+                            </div>
+                        </div>
+                    `);
                 }
             }
 
-            const div=document.createElement('div');
-            div.className='border-b pb-2';
-            div.innerHTML=`<p><strong>Order ID:</strong> ${docSnap.id}</p>
-                            <p><strong>Status:</strong> ${data.status}</p>
-                            <p><strong>Items:</strong> ${itemDetails.join(', ')}</p>`;
+            const div = document.createElement('div');
+            div.className = 'border-b pb-2';
+            div.innerHTML = `
+                <p><strong>Order ID:</strong> ${docSnap.id}</p>
+                <p><strong>Status:</strong> ${data.status}</p>
+                <div><strong>Items:</strong>${itemDetails.join('')}</div>
+            `;
 
             if(role==='admin' && data.status!=='Delivered'){
                 const btn = document.createElement('button');
-                btn.textContent='Mark Delivered';
-                btn.className='bg-green-500 text-white px-2 py-1 rounded mt-2';
+                btn.textContent = 'Mark Delivered';
+                btn.className = 'bg-green-500 text-white px-2 py-1 rounded mt-2';
                 btn.addEventListener('click', async ()=>{
                     await updateDoc(doc(db,'orders',docSnap.id), {status:'Delivered'});
                     alert('Order marked as Delivered');
