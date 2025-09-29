@@ -70,6 +70,14 @@ restaurant-website/
 
 ![alt text](<Screenshot 2025-09-29 141844.png>)
 
+![alt text](<Screenshot 2025-09-29 165033.png>)
+
+![alt text](<Screenshot 2025-09-29 165312.png>)
+
+![alt text](<Screenshot 2025-09-29 145801.png>)
+
+![alt text](<Screenshot 2025-09-29 154626.png>)
+
 ---
 
 ### Notes
