@@ -1,0 +1,59 @@
+<!-- Run this file to seed the menu -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Seeder — MyRestaurant</title>
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+
+    // 1️⃣ Replace this with your Firebase config
+    const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "my-restaurant-85b82.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "my-restaurant-85b82.firebasestorage.app",
+    messagingSenderId: "Your_Messaging_Sender_ID",
+    appId: "YOUR_APP_ID",
+    measurementId: "YOUR_MEASUREMENT_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 2️⃣ Replace with your Spoonacular API key
+    const SPOONACULAR_API_KEY = "YOUR_SPOONACULAR_API_KEY";
+
+    // 3️⃣ Fetch sample dishes from Spoonacular
+    async function fetchAndSeedDishes() {
+      try {
+        const response = await fetch(`https://api.spoonacular.com/recipes/random?number=10&apiKey=${SPOONACULAR_API_KEY}`);
+        const data = await response.json();
+        const recipes = data.recipes;
+
+        for (let recipe of recipes) {
+          await addDoc(collection(db, "menu"), {
+            title: recipe.title,
+            image: recipe.image,
+            readyInMinutes: recipe.readyInMinutes,
+            servings: recipe.servings,
+            summary: recipe.summary
+          });
+        }
+
+        alert("Menu seeded successfully!");
+      } catch (err) {
+        console.error(err);
+        alert("Error seeding menu. Check console.");
+      }
+    }
+
+    fetchAndSeedDishes();
+  </script>
+</head>
+<body>
+  <h1>Seeding Menu...</h1>
+</body>
+</html>
